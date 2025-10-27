@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz Multitemas</title>
+<style>
+:root {
+  --bg:#0f1724;
+  --card:#101c2f;
+  --accent:#ff4d6d;
+  --accent2:#6dc6ff;
+  --accent3:#62ff6d;
+  --muted:#9aa4b2;
+  font-family: Inter, sans-serif;
+}
+body {
+  background: linear-gradient(180deg,#081020,#0f1724);
+  color:#e6eef6;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:100vh;
+  margin:0;
+}
+.container {
+  width:90%;
+  max-width:600px;
+  background:var(--card);
+  border-radius:15px;
+  padding:25px;
+  box-shadow:0 0 25px rgba(0,0,0,0.4);
+  text-align:center;
+}
+button {
+  background:var(--accent);
+  border:none;
+  border-radius:10px;
+  color:white;
+  padding:10px 20px;
+  font-size:16px;
+  cursor:pointer;
+  margin:8px;
+  width:80%;
+  transition:0.2s;
+}
+button:hover { opacity:0.9; transform:scale(1.05); }
+h1 { margin-bottom:20px; }
+.option { display:block; margin:8px auto; width:90%; }
+.correct { background:var(--accent3)!important; }
+.wrong { background:#ff6464!important; }
+.hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Escolha um tema</h1>
+  <div id="temaEscolha">
+    <button onclick="iniciarQuiz('matematica')">Matemática</button>
+    <button onclick="iniciarQuiz('geral')">Conhecimento Geral</button>
+    <button onclick="iniciarQuiz('informatica')">Informática</button>
+    <button onclick="iniciarQuiz('cultura')">Cultura Pop</button>
+    <button onclick="iniciarQuiz('esportes')">Esportes</button>
+  </div>
+  
+  <div id="quiz" class="hidden">
+    <h2 id="pergunta"></h2>
+    <div id="opcoes"></div>
+    <button id="proxima" onclick="proximaPergunta()">Próxima</button>
+  </div>
+  
+  <div id="fim" class="hidden">
+    <h2>Fim do quiz!</h2>
+    <button onclick="voltarMenu()">Voltar ao menu</button>
+  </div>
+</div>
+
+<script>
+const perguntas = {
+  matematica: [
+    {q:"Quanto é 7×8?", o:["54","56","58","64"], c:1},
+    {q:"Raiz quadrada de 81?", o:["7","8","9","10"], c:2},
+    {q:"50% de 200?", o:["50","100","150","200"], c:1},
+    {q:"10² =", o:["20","100","1000","10"], c:1},
+    {q:"12÷3 =", o:["3","4","5","6"], c:1},
+    {q:"9+6×2 =", o:["30","21","20","15"], c:1},
+    {q:"5³ =", o:["15","25","125","75"], c:2},
+    {q:"π vale aprox:", o:["2.14","3.14","3.41","3.41"], c:1},
+    {q:"Maior número primo até 10:", o:["9","8","7","6"], c:2},
+    {q:"Raiz cúbica de 27:", o:["2","3","4","9"], c:1}
+  ],
+  geral: [
+    {q:"Capital da França?", o:["Paris","Roma","Londres","Berlim"], c:0},
+    {q:"Planeta mais próximo do Sol?", o:["Vênus","Mercúrio","Terra","Marte"], c:1},
+    {q:"Ano que o homem pisou na Lua?", o:["1965","1969","1972","1980"], c:1},
+    {q:"Maior oceano?", o:["Atlântico","Pacífico","Índico","Ártico"], c:1},
+    {q:"Quem pintou a Mona Lisa?", o:["Picasso","Van Gogh","Da Vinci","Michelangelo"], c:2},
+    {q:"Cor do sangue dentro das veias?", o:["Azul","Vermelho","Roxo","Verde"], c:1},
+    {q:"Continente com mais países?", o:["África","Ásia","Europa","América"], c:0},
+    {q:"Número de estados do Brasil?", o:["25","26","27","28"], c:2},
+    {q:"Maior animal do mundo?", o:["Baleia Azul","Elefante","Tubarão Branco","Girafa"], c:0},
+    {q:"Principal gás do ar?", o:["Oxigênio","Nitrogênio","Carbono","Hélio"], c:1}
+  ],
+  informatica: [
+    {q:"O que significa CPU?", o:["Central Processing Unit","Computer Power Unit","Control Program Utility","Central Program Unit"], c:0},
+    {q:"Qual é o sistema da Microsoft?", o:["Linux","iOS","Windows","MacOS"], c:2},
+    {q:"O que é um byte?", o:["8 bits","1 bit","16 bits","4 bits"], c:0},
+    {q:"Navegador da Google?", o:["Edge","Safari","Opera","Chrome"], c:3},
+    {q:"O que é RAM?", o:["Memória de armazenamento","Memória temporária","HD","SSD"], c:1},
+    {q:"Extensão de arquivo de texto?", o:[".jpg",".exe",".txt",".mp3"], c:2},
+    {q:"Principal função do mouse?", o:["Digitar","Clicar","Falar","Desenhar"], c:1},
+    {q:"Rede mundial de computadores?", o:["WWW","LAN","IP","URL"], c:0},
+    {q:"Empresa criadora do iPhone?", o:["Microsoft","Google","Apple","Samsung"], c:2},
+    {q:"Para acessar um site usamos um:", o:["URL","CPU","PDF","TXT"], c:0}
+  ],
+  cultura: [
+    {q:"Criador da Marvel?", o:["Stan Lee","George Lucas","Walt Disney","Tarantino"], c:0},
+    {q:"Protagonista de One Piece?", o:["Naruto","Luffy","Zoro","Goku"], c:1},
+    {q:"Filme com o personagem Darth Vader?", o:["Star Wars","Matrix","Avatar","Vingadores"], c:0},
+    {q:"Série com Eleven?", o:["Dark","The Boys","Stranger Things","Loki"], c:2},
+    {q:"Cantor de 'Blinding Lights'?", o:["Drake","The Weeknd","Post Malone","Travis Scott"], c:1},
+    {q:"Super-herói da DC?", o:["Homem de Ferro","Batman","Thor","Homem-Aranha"], c:1},
+    {q:"Quem canta 'Shape of You'?", o:["Ed Sheeran","Shawn Mendes","Harry Styles","Justin Bieber"], c:0},
+    {q:"Plataforma de streaming da Netflix?", o:["HBO","Disney+","Netflix","Prime Video"], c:2},
+    {q:"Filme com Thanos?", o:["Homem-Aranha","Vingadores","Batman","Deadpool"], c:1},
+    {q:"Criador de Dragon Ball?", o:["Oda","Toriyama","Kishimoto","Togashi"], c:1}
+  ],
+  esportes: [
+    {q:"Quantos jogadores em um time de futebol?", o:["9","10","11","12"], c:2},
+    {q:"Maior campeão da Copa do Mundo?", o:["Itália","Brasil","Alemanha","Argentina"], c:1},
+    {q:"Esporte de Michael Jordan?", o:["Basquete","Futebol","Tênis","Beisebol"], c:0},
+    {q:"Maior jogador de tênis?", o:["Neymar","Messi","Federer","Bolt"], c:2},
+    {q:"Esporte com taco e bola pequena?", o:["Críquete","Golfe","Beisebol","Tênis"], c:1},
+    {q:"Local das Olimpíadas 2016?", o:["Tóquio","Rio de Janeiro","Londres","Pequim"], c:1},
+    {q:"Atleta mais rápido do mundo?", o:["Phelps","Bolt","Mbappé","Jordan"], c:1},
+    {q:"Modalidade de Lewis Hamilton?", o:["Fórmula 1","MotoGP","Rali","Kart"], c:0},
+    {q:"Time de Messi em 2021?", o:["PSG","Barcelona","Inter Miami","Chelsea"], c:0},
+    {q:"Pontos de uma cesta de 3?", o:["2","3","4","1"], c:1}
+  ]
+};
+
+let temaAtual = "";
+let index = 0;
+
+function iniciarQuiz(tema) {
+  temaAtual = tema;
+  index = 0;
+  document.getElementById("temaEscolha").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  mostrarPergunta();
+}
+
+function mostrarPergunta() {
+  const q = perguntas[temaAtual][index];
+  document.getElementById("pergunta").innerText = q.q;
+  const opcoesDiv = document.getElementById("opcoes");
+  opcoesDiv.innerHTML = "";
+  q.o.forEach((texto, i) => {
+    const btn = document.createElement("button");
+    btn.innerText = texto;
+    btn.className = "option";
+    btn.onclick = () => verificarResposta(i, btn);
+    opcoesDiv.appendChild(btn);
+  });
+}
+
+function verificarResposta(i, btn) {
+  const correta = perguntas[temaAtual][index].c;
+  if (i === correta) btn.classList.add("correct");
+  else btn.classList.add("wrong");
+  document.querySelectorAll(".option").forEach(b => b.disabled = true);
+}
+
+function proximaPergunta() {
+  index++;
+  if (index < perguntas[temaAtual].length) {
+    mostrarPergunta();
+  } else {
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("fim").classList.remove("hidden");
+  }
+}
+
+function voltarMenu() {
+  document.getElementById("fim").classList.add("hidden");
+  document.getElementById("temaEscolha").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
